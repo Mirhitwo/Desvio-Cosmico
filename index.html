@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desvio Cósmico 5.3.1 · Edição de Natal</title>
+<title>Desvio Cósmico 5.3.2 · Edição de Natal</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23051020'/%3E%3Cpath d='M32 11 43 44 32 38 21 44Z' fill='%2358eaff' stroke='%23d8f5ff' stroke-width='2'/%3E%3Cpath d='M23 36 8 49 25 45M41 36 56 49 39 45' fill='%23177db8' stroke='%2379eaff' stroke-width='2'/%3E%3Cpath d='M28 44 32 60 36 44Z' fill='%23ff963c'/%3E%3Cpath d='M19 17 Q24 5 39 8 L49 17 Q37 14 29 23Z' fill='%23d82835' stroke='%23f7f0e8' stroke-width='2'/%3E%3Cpath d='M19 17 Q31 19 49 17 L46 23 Q32 25 21 22Z' fill='%23fff7ec'/%3E%3Ccircle cx='48' cy='12' r='5' fill='%23fff7ec' stroke='%23d8d8d8'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -217,7 +217,7 @@ body.game-running #languageControl,body.paused #languageControl{display:none}
 </head>
 <body class="main-menu-screen">
 
-<h1>🚀 DESVIO CÓSMICO 5.3.1</h1>
+<h1>🚀 DESVIO CÓSMICO 5.3.2</h1>
 
 <div id="panel">
  <div class="status playerStatus"><span id="playerName">Piloto</span><div id="healthTrack"><div id="healthFill"></div></div><span id="healthText">100 / 100 HP</span></div>
@@ -2427,22 +2427,7 @@ function endGame(){
  localStorage.setItem("recordeCosmico",record);
  updateHUD();
 
- document.getElementById("message").textContent=
-  "Fim de jogo! Você fez "+Math.floor(score)+" pontos.";
- document.getElementById("mainPlayButton").textContent="Jogar novamente";
-
- drawGame(0);
- ctx.fillStyle="rgba(2,5,20,.87)";
- ctx.fillRect(0,0,W,H);
- ctx.textAlign="center";
- ctx.fillStyle="#ff536f";
- ctx.font="bold 48px Arial";
- ctx.fillText("FIM DE JOGO",W/2,215);
- ctx.fillStyle="white";
- ctx.font="22px Arial";
- ctx.fillText("Pontuação: "+Math.floor(score),W/2,265);
- ctx.font="17px Arial";
- ctx.fillText("Clique ou pressione A / X para jogar novamente",W/2,310);
+ renderLocalizedGameOver();
 }
 
 // ===================== ATUALIZAÇÃO =====================
@@ -2723,7 +2708,7 @@ renderChristmasMissions();
 if(currentAccount){document.getElementById("playerName").textContent=playerName;}
 drawBackground(0);
 
-// ===================== DESVIO CÓSMICO 5.3 · IDIOMAS E PRÉVIAS =====================
+// ===================== DESVIO CÓSMICO 5.3.2 · CORREÇÕES DE IDIOMA =====================
 const GAME_LANGUAGES=[
  {id:"pt",name:"Português",native:"Português"},{id:"en",name:"English",native:"English"},{id:"es",name:"Español",native:"Español"},
  {id:"fr",name:"Français",native:"Français"},{id:"ja",name:"日本語",native:"日本語"},{id:"ar",name:"العربية",native:"العربية"},{id:"de",name:"Deutsch",native:"Deutsch"}
@@ -2797,6 +2782,31 @@ function translateTree(root=document.body){
 function populateLanguageSelectors(){
  ["languageSelectMain","languageSelectPause"].forEach(id=>{const select=document.getElementById(id);if(!select)return;const current=select.value;select.innerHTML=GAME_LANGUAGES.map(lang=>`<option value="${lang.id}">${lang.native}</option>`).join("");select.value=GAME_LANGUAGES.some(x=>x.id===currentGameLanguage)?currentGameLanguage:"pt";});
 }
+const GAME_OVER_TRANSLATIONS={
+ pt:{message:n=>`Fim de jogo! Você fez ${n} pontos.`,button:"Jogar novamente",title:"FIM DE JOGO",score:n=>`Pontuação: ${n}`,hint:"Clique ou pressione A / X para jogar novamente"},
+ en:{message:n=>`Game over! You scored ${n} points.`,button:"Play again",title:"GAME OVER",score:n=>`Score: ${n}`,hint:"Click or press A / X to play again"},
+ es:{message:n=>`¡Fin del juego! Has conseguido ${n} puntos.`,button:"Jugar de nuevo",title:"FIN DEL JUEGO",score:n=>`Puntuación: ${n}`,hint:"Haz clic o pulsa A / X para volver a jugar"},
+ fr:{message:n=>`Fin de partie ! Vous avez marqué ${n} points.`,button:"Rejouer",title:"FIN DE PARTIE",score:n=>`Score : ${n}`,hint:"Cliquez ou appuyez sur A / X pour rejouer"},
+ ja:{message:n=>`ゲームオーバー！${n}ポイント獲得しました。`,button:"もう一度プレイ",title:"ゲームオーバー",score:n=>`スコア：${n}`,hint:"クリックするか A / X を押して再プレイ"},
+ ar:{message:n=>`انتهت اللعبة! سجلت ${n} نقطة.`,button:"العب مجددًا",title:"انتهت اللعبة",score:n=>`النقاط: ${n}`,hint:"انقر أو اضغط A / X للعب مجددًا"},
+ de:{message:n=>`Spiel vorbei! Du hast ${n} Punkte erzielt.`,button:"Erneut spielen",title:"SPIEL VORBEI",score:n=>`Punktzahl: ${n}`,hint:"Klicke oder drücke A / X, um erneut zu spielen"}
+};
+function getGameOverCopy(){return GAME_OVER_TRANSLATIONS[currentGameLanguage]||GAME_OVER_TRANSLATIONS.pt;}
+function renderLocalizedGameOver(){
+ if(!gameEnded)return;
+ const n=Math.floor(score),copy=getGameOverCopy();
+ const message=document.getElementById("message"),play=document.getElementById("mainPlayButton");
+ if(message)message.textContent=copy.message(n);
+ if(play)play.textContent=copy.button;
+ drawGame(0);
+ ctx.save();
+ ctx.fillStyle="rgba(2,5,20,.87)";ctx.fillRect(0,0,W,H);
+ ctx.textAlign="center";ctx.direction=currentGameLanguage==="ar"?"rtl":"ltr";
+ ctx.fillStyle="#ff536f";ctx.font="bold 48px Arial";ctx.fillText(copy.title,W/2,215);
+ ctx.fillStyle="white";ctx.font="22px Arial";ctx.fillText(copy.score(n),W/2,265);
+ ctx.font="17px Arial";ctx.fillText(copy.hint,W/2,310);
+ ctx.restore();
+}
 function setGameLanguage(language){
  if(!GAME_LANGUAGES.some(x=>x.id===language))language="pt";
  currentGameLanguage=language;
@@ -2808,6 +2818,8 @@ function setGameLanguage(language){
  renderInventory();
  if(typeof renderChristmasMissions==="function")renderChristmasMissions();
  translateTree(document.body);
+ if(gameEnded)renderLocalizedGameOver();
+ else refreshActiveRuntimeMessage();
 }
 function initGameLocalization(){
  populateLanguageSelectors();
@@ -2943,20 +2955,67 @@ function localizeRuntimeMessage(text){
  const raw=String(text||"");
  let translated=phraseTranslation(raw);
  if(translated!==raw)return translated;
+ const directRuntime={
+  "⚠️ Não foi possível salvar a progressão neste navegador.":{en:"⚠️ Could not save progress in this browser.",es:"⚠️ No se pudo guardar el progreso en este navegador.",fr:"⚠️ Impossible d’enregistrer la progression dans ce navigateur.",ja:"⚠️ このブラウザーに進行状況を保存できませんでした。",ar:"⚠️ تعذر حفظ التقدم في هذا المتصفح.",de:"⚠️ Der Fortschritt konnte in diesem Browser nicht gespeichert werden."},
+  "💥 Seu escudo quebrou!":{en:"💥 Your shield broke!",es:"💥 ¡Tu escudo se rompió!",fr:"💥 Votre bouclier s’est brisé !",ja:"💥 シールドが壊れました！",ar:"💥 تحطم درعك!",de:"💥 Dein Schild ist zerbrochen!"}
+ };
+ if(directRuntime[raw])return directRuntime[raw][currentGameLanguage]||raw;
  let match=raw.match(/^Poder recarregando: ([0-9.,]+)s$/);
  if(match){const n=match[1];return ({en:`Power recharging: ${n}s`,es:`Poder recargándose: ${n}s`,fr:`Recharge du pouvoir : ${n}s`,ja:`パワー充電中：${n}秒`,ar:`إعادة شحن القدرة: ${n}ث`,de:`Fähigkeit lädt auf: ${n}s`})[currentGameLanguage]||raw;}
- match=raw.match(/^Você foi atingido! -(\d+) HP$/);
+ match=raw.match(/^(?:💥\s*)?Você foi atingido! -(\d+) HP$/);
  if(match){const n=match[1];return ({en:`You were hit! -${n} HP`,es:`¡Recibiste un impacto! -${n} HP`,fr:`Vous avez été touché ! -${n} PV`,ja:`被弾！-${n} HP`,ar:`لقد أُصبت! -${n} صحة`,de:`Du wurdest getroffen! -${n} HP`})[currentGameLanguage]||raw;}
  match=raw.match(/^Poder resgatado: (.+)!$/);
- if(match)return raw;
- match=raw.match(/^ALERTA! (.+) SE APROXIMA!$/);
+ if(match){
+  const name=match[1],power=Object.entries(CHRISTMAS_POWER_CATALOG).find(([,v])=>v.name===name);
+  const translatedName=power?getCatalogText("power",power[0],"name",name):name;
+  return ({en:`Power claimed: ${translatedName}!`,es:`¡Poder reclamado: ${translatedName}!`,fr:`Pouvoir récupéré : ${translatedName} !`,ja:`パワーを獲得しました：${translatedName}！`,ar:`تم استلام القدرة: ${translatedName}!`,de:`Fähigkeit erhalten: ${translatedName}!`})[currentGameLanguage]||raw;
+ }
+ match=raw.match(/^Conta conectada: (.+)\.$/);
+ if(match){const name=match[1];return ({en:`Account connected: ${name}.`,es:`Cuenta conectada: ${name}.`,fr:`Compte connecté : ${name}.`,ja:`アカウント接続済み：${name}。`,ar:`تم الاتصال بالحساب: ${name}.`,de:`Konto verbunden: ${name}.`})[currentGameLanguage]||raw;}
+ match=raw.match(/^Nome de usuário alterado para (.+)\.$/);
+ if(match){const name=match[1];return ({en:`Username changed to ${name}.`,es:`Nombre de usuario cambiado a ${name}.`,fr:`Nom d’utilisateur changé en ${name}.`,ja:`ユーザー名を${name}に変更しました。`,ar:`تم تغيير اسم المستخدم إلى ${name}.`,de:`Benutzername zu ${name} geändert.`})[currentGameLanguage]||raw;}
+ match=raw.match(/^💚 REPARO DE VIDA! \+(\d+) HP\.$/);
+ if(match){const n=match[1];return ({en:`💚 HEALTH RESTORED! +${n} HP.`,es:`💚 ¡VIDA RESTAURADA! +${n} HP.`,fr:`💚 VIE RESTAURÉE ! +${n} PV.`,ja:`💚 HP回復！+${n} HP。`,ar:`💚 تمت استعادة الصحة! +${n} HP.`,de:`💚 LEBEN WIEDERHERGESTELLT! +${n} HP.`})[currentGameLanguage]||raw;}
+ match=raw.match(/^LEVEL (\d+): (.+)$/);
+ if(match){const n=match[1],description=translateMissionText(match[2]);return ({en:`LEVEL ${n}: ${description}`,es:`NIVEL ${n}: ${description}`,fr:`NIVEAU ${n} : ${description}`,ja:`レベル${n}：${description}`,ar:`المستوى ${n}: ${description}`,de:`LEVEL ${n}: ${description}`})[currentGameLanguage]||raw;}
+ match=raw.match(/^(?:🚨\s*)?ALERTA! (.+) SE APROXIMA!$/);
  if(match){const bossName=match[1];return ({en:`ALERT! ${bossName} IS APPROACHING!`,es:`¡ALERTA! ¡${bossName} SE ACERCA!`,fr:`ALERTE ! ${bossName} APPROCHE !`,ja:`警告！${bossName}が接近中！`,ar:`تحذير! ${bossName} يقترب!`,de:`ALARM! ${bossName} NÄHERT SICH!`})[currentGameLanguage]||raw;}
+ match=raw.match(/^Nave (.+) equipada\.$/);
+ if(match){
+  const ship=[...SHIP_CATALOG,...LEVEL_SHIP_CATALOG].find(x=>x.name===match[1]);
+  const shipName=ship?getCatalogText("ship",ship.id,"name",ship.name):match[1];
+  return ({en:`${shipName} ship equipped.`,es:`Nave ${shipName} equipada.`,fr:`Vaisseau ${shipName} équipé.`,ja:`${shipName}を装備しました。`,ar:`تم تجهيز سفينة ${shipName}.`,de:`Schiff ${shipName} ausgerüstet.`})[currentGameLanguage]||raw;
+ }
  match=raw.match(/^(.+) adquirido!$/);
  if(match){const name=match[1];const item=SHOP_ITEMS.find(x=>x.name===name);if(item)return getCatalogText(item.type,item.id,"name",name)+({en:" acquired!",es:" adquirido!",fr:" acquis !",ja:"を入手しました！",ar:" تم الحصول عليه!",de:" erhalten!"})[currentGameLanguage];}
+ match=raw.match(/^🏆 (.+) DESTRUÍDO! \+200 PONTOS!(?: Poder liberado na loja: (.+)\.)?$/);
+ if(match){
+  const bossName=match[1],powerName=match[2];
+  const power=powerName?Object.entries(POWER_CATALOG).find(([,v])=>v.name===powerName):null;
+  const translatedPower=power?getCatalogText("power",power[0],"name",powerName):powerName;
+  const bossTexts={en:`🏆 ${bossName} DESTROYED! +200 POINTS!`,es:`🏆 ¡${bossName} DESTRUIDO! +200 PUNTOS!`,fr:`🏆 ${bossName} DÉTRUIT ! +200 POINTS !`,ja:`🏆 ${bossName}撃破！+200ポイント！`,ar:`🏆 تم تدمير ${bossName}! +200 نقطة!`,de:`🏆 ${bossName} ZERSTÖRT! +200 PUNKTE!`};
+  const unlock={en:` Power unlocked in the shop: ${translatedPower}.`,es:` Poder desbloqueado en la tienda: ${translatedPower}.`,fr:` Pouvoir débloqué dans la boutique : ${translatedPower}.`,ja:` ショップでパワー「${translatedPower}」が解放されました。`,ar:` تم فتح القدرة في المتجر: ${translatedPower}.`,de:` Fähigkeit im Shop freigeschaltet: ${translatedPower}.`};
+  return (bossTexts[currentGameLanguage]||raw)+(power?unlock[currentGameLanguage]:"");
+ }
+ match=raw.match(/^(.+) equipado\.$/);
+ if(match){
+  const power=Object.entries(POWER_CATALOG).find(([,v])=>v.name===match[1]);
+  if(power){const name=getCatalogText("power",power[0],"name",match[1]);return ({en:`${name} equipped.`,es:`${name} equipado.`,fr:`${name} équipé.`,ja:`${name}を装備しました。`,ar:`تم تجهيز ${name}.`,de:`${name} ausgerüstet.`})[currentGameLanguage]||raw;}
+ }
  return raw;
 }
+let lastRuntimeMessageSource=null;
 const showMessageOriginalV53=showMessage;
-showMessage=function(text,duration=3){return showMessageOriginalV53(localizeRuntimeMessage(text),duration);};
+showMessage=function(text,duration=3){
+ lastRuntimeMessageSource=String(text==null?"":text);
+ return showMessageOriginalV53(localizeRuntimeMessage(lastRuntimeMessageSource),duration);
+};
+function refreshActiveRuntimeMessage(){
+ if(messageTimer>0&&lastRuntimeMessageSource!==null){
+  const el=document.getElementById("message");
+  if(el)el.textContent=localizeRuntimeMessage(lastRuntimeMessageSource);
+ }
+}
 
 initGameLocalization();
 
