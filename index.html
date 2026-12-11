@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desvio Cósmico 5.3 · Edição de Natal</title>
+<title>Desvio Cósmico 5.3.1 · Edição de Natal</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23051020'/%3E%3Cpath d='M32 11 43 44 32 38 21 44Z' fill='%2358eaff' stroke='%23d8f5ff' stroke-width='2'/%3E%3Cpath d='M23 36 8 49 25 45M41 36 56 49 39 45' fill='%23177db8' stroke='%2379eaff' stroke-width='2'/%3E%3Cpath d='M28 44 32 60 36 44Z' fill='%23ff963c'/%3E%3Cpath d='M19 17 Q24 5 39 8 L49 17 Q37 14 29 23Z' fill='%23d82835' stroke='%23f7f0e8' stroke-width='2'/%3E%3Cpath d='M19 17 Q31 19 49 17 L46 23 Q32 25 21 22Z' fill='%23fff7ec'/%3E%3Ccircle cx='48' cy='12' r='5' fill='%23fff7ec' stroke='%23d8d8d8'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -217,7 +217,7 @@ body.game-running #languageControl,body.paused #languageControl{display:none}
 </head>
 <body class="main-menu-screen">
 
-<h1>🚀 DESVIO CÓSMICO 5.3</h1>
+<h1>🚀 DESVIO CÓSMICO 5.3.1</h1>
 
 <div id="panel">
  <div class="status playerStatus"><span id="playerName">Piloto</span><div id="healthTrack"><div id="healthFill"></div></div><span id="healthText">100 / 100 HP</span></div>
@@ -1353,8 +1353,9 @@ function drawAsteroid(a){
  ctx.translate(a.x,a.y);
 
  // Pequena chama de meteoro atrás dos fragmentos ricocheteados.
+  // O escape aponta sempre contra o vetor de movimento do meteoro.
  if(a.ricochet){
-  const angle=Math.atan2(-a.vy,-a.vx),flicker=.84+.18*Math.sin(frame*.42+a.x*.03);
+  const angle=Math.atan2(a.vy,a.vx),flicker=.84+.18*Math.sin(frame*.42+a.x*.03);
   ctx.save();ctx.rotate(angle);
   const flameLength=a.size*2.25*flicker;
   const flame=ctx.createLinearGradient(0,0,-flameLength,0);
